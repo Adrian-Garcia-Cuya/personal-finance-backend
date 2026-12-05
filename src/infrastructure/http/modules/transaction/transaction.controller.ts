@@ -3,7 +3,7 @@ import { schemaValidator } from "../../middlewares/schema-validator.middleware";
 import { CreateTransactionSchema } from "../../schemas/transaction/create-transaction.schema";
 import { TransactionPeriodSchema } from "../../schemas/transaction/transaction-period.schema";
 import { TransactionMonthSchema } from "../../schemas/transaction/transaction-month.schema";
-import type { GetMonthlyIncomeExpenseUseCase } from "@/application/useCases/transaction/get-monthly-income-expense.use-case"
+import type { GetMonthlyIncomeExpenseUseCase } from "@/application/useCases/transaction/get-monthly-income-expense.use-case";
 import type { CreateTransactionUseCase } from "@/application/useCases/transaction/create-transaction.use-case";
 import type { GetRegistrationFormUseCase } from "@/application/useCases/transaction/get-registration-form.use-case";
 import type { GetAllTransactionsUseCase } from "@/application/useCases/transaction/get-all-transactions.use-case";
@@ -64,7 +64,10 @@ export class TransactionController {
     async (c) => {
       const userId = c.get("userId");
       const { month } = c.req.valid("query");
-      const data = await this.getMonthlyIncomeExpenseUseCase.execute(userId, month);
+      const data = await this.getMonthlyIncomeExpenseUseCase.execute(
+        userId,
+        month,
+      );
       return c.json({ success: true, data }, 200);
     },
   );
@@ -74,7 +77,10 @@ export class TransactionController {
     async (c) => {
       const userId = c.get("userId");
       const { month } = c.req.valid("query");
-      const data = await this.getExpensesByCategoryUseCase.execute(userId, month);
+      const data = await this.getExpensesByCategoryUseCase.execute(
+        userId,
+        month,
+      );
       return c.json({ success: true, data }, 200);
     },
   );

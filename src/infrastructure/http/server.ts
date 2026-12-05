@@ -9,6 +9,7 @@ import {
   createCategoryRouter,
   createTagRouter,
   createTransactionRouter,
+  createAgentRouter,
 } from "./routes";
 
 import { authMiddleware } from "./middlewares/auth.middleware";
@@ -49,6 +50,7 @@ export class Server {
       "/transaction",
       createTransactionRouter(this.container.transactionController),
     );
+    this.app.route("/agent", createAgentRouter(this.container.agentController));
 
     this.app.notFound((c) => {
       return c.json(

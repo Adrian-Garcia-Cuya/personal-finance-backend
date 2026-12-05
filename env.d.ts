@@ -3,6 +3,8 @@ declare module "bun" {
     HOST: string;
     PORT: string;
     JWT_SECRET: string;
+    OPENROUTER_API_KEY?: string;
+    OPENROUTER_MODEL?: string;
     DATABASE_URL: string;
     DB_NAME: string;
     DB_USER: string;

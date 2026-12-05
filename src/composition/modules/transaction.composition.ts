@@ -15,6 +15,9 @@ import { TransactionController } from "@/infrastructure/http/modules/transaction
 import { AccountRepositoryImpl } from "@/infrastructure/repositories/account.repository.impl";
 import { CategoryRepositoryImpl } from "@/infrastructure/repositories/category.repository.impl";
 import { TagRepositoryImpl } from "@/infrastructure/repositories/tag.repository.impl";
+import { TransactionValidationService } from "@/domain/services/transaction-validation.service";
+import { createTransactionTool } from "@/infrastructure/tools/create-transaction.tool";
+import { InMemoryToolRegistry } from "@/infrastructure/tools/tool-registry";
 
 export const buildTransactionComposition = (deps: {
   uuidGenerator: IdGenerator;
@@ -37,26 +40,44 @@ export const buildTransactionComposition = (deps: {
     transactionDatasource,
   );
   const transactionQuery = new PrismaTransactionQuery();
+  const transactionValidationService = new TransactionValidationService();
   const getAllTransactionsUseCase = new GetAllTransactionsUseCase(
     transactionQuery,
   );
   const getTransactionSummaryUseCase = new GetTransactionSummaryUseCase(
     transactionQuery,
   );
-  const getMonthlyIncomeExpenseUseCase = new GetMonthlyIncomeExpenseUseCase(transactionQuery);
-  const getExpensesByCategoryUseCase = new GetExpensesByCategoryUseCase(transactionQuery);
+  const getMonthlyIncomeExpenseUseCase = new GetMonthlyIncomeExpenseUseCase(
+    transactionQuery,
+  );
+  const getExpensesByCategoryUseCase = new GetExpensesByCategoryUseCase(
+    transactionQuery,
+  );
   const createTransactionUseCase = new CreateTransactionUseCase(
     deps.uuidGenerator,
     transactionRepository,
     tagRepository,
+    accountRepository,
+    categoryRepository,
+    transactionValidationService,
   );
 
-  return new TransactionController(
-    getRegistrationFormUseCase,
-    createTransactionUseCase,
-    getAllTransactionsUseCase,
-    getTransactionSummaryUseCase,
-    getMonthlyIncomeExpenseUseCase,
-    getExpensesByCategoryUseCase,
-  );
+  return {
+    transactionController: new TransactionController(
+      getRegistrationFormUseCase,
+      createTransactionUseCase,
+      getAllTransactionsUseCase,
+      getTransactionSummaryUseCase,
+      getMonthlyIncomeExpenseUseCase,
+      getExpensesByCategoryUseCase,
+    ),
+    createTransactionToolRegistry: (userId: string) =>
+      new InMemoryToolRegistry([
+        createTransactionTool({
+          userId,
+          getRegistrationFormUseCase,
+          createTransactionUseCase,
+        }),
+      ]),
+  };
 };

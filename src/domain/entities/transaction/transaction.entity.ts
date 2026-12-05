@@ -1,4 +1,4 @@
-import type { TransactionType } from "./types";
+import { TransactionType } from "./types";
 import type { TagId } from "./valueObjects/tagId.value-object";
 
 interface TransactionProps {
@@ -29,6 +29,10 @@ export class TransactionEntity {
   ) {}
 
   static create(props: TransactionProps) {
+    assertValidAmount(props.amount);
+    assertValidTransactionDate(props.transactionDate);
+    assertValidTransactionTypeFields(props);
+
     return new TransactionEntity(
       props.id,
       props.userId,
@@ -45,5 +49,44 @@ export class TransactionEntity {
 
   getTagIds(): TagId[] {
     return [...this.tagIds];
+  }
+}
+
+function assertValidAmount(amount: number): void {
+  if (!Number.isFinite(amount) || amount <= 0) {
+    throw new Error("Amount must be greater than zero and finite");
+  }
+}
+
+function assertValidTransactionDate(date: Date): void {
+  if (!(date instanceof Date) || !Number.isFinite(date.getTime())) {
+    throw new Error("Transaction date is invalid");
+  }
+}
+
+function assertValidTransactionTypeFields({
+  type,
+  accountId,
+  categoryId,
+  toAccountId,
+}: TransactionProps): void {
+  if (type === TransactionType.TRANSFER) {
+    if (!toAccountId) {
+      throw new Error("Destination account is required for transfers");
+    }
+    if (toAccountId === accountId) {
+      throw new Error("Destination account must differ from source account");
+    }
+    if (categoryId != null) {
+      throw new Error("Category is not allowed for transfers");
+    }
+    return;
+  }
+
+  if (!categoryId) {
+    throw new Error("Category is required for income and expenses");
+  }
+  if (toAccountId != null) {
+    throw new Error("Destination account is only allowed for transfers");
   }
 }
